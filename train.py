@@ -49,7 +49,7 @@ def main():
     # 1. 数据集加载与预处理（仅关注目标类型的样本）
     transform = Compose([
         Lambda(lambda x: x[:,:5]),  # 提取PDW特征（TOA、CF、PA、PW、DOA）
-        PDWToDotMatrix()  # 映射为点阵图（符合论文3.1.1节PDW-点阵图映射逻辑）
+        PDWToDotMatrix()  # 映射为点阵图（符合论文3.1.1节PDW-点阵图映射逻辑）  #这里转为图像了，用unet
     ])
     full_dataset = RadarSignalDataset(
         npz_file_path=args.data_path,
@@ -82,10 +82,10 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = CRLN().to(device)
     
-    # 加载预训练的TSN参数（冻结，不更新）
-    tsn_ckpt = torch.load("/root/autodl-tmp/pdw/checkpoints/final_tsn_adn_99.77.pth")
-    #tsn_state_dict = {k.replace('tsn.', ''): v for k, v in tsn_ckpt.items() if k.startswith('tsn.')}
-    model.tsn.load_state_dict(tsn_ckpt)
+    # # 加载预训练的TSN参数（冻结，不更新）
+    # tsn_ckpt = torch.load("/root/autodl-tmp/pdw/checkpoints/final_tsn_adn_99.77.pth")
+    # #tsn_state_dict = {k.replace('tsn.', ''): v for k, v in tsn_ckpt.items() if k.startswith('tsn.')}
+    # model.tsn.load_state_dict(tsn_ckpt)
     
     # 冻结所有无关参数（TSN、其他类型ADN、所有RISN）
     for param in model.tsn.parameters():
